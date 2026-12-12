@@ -1,8 +1,9 @@
 """Aegis backend skeleton — mock endpoints in exact contract format.
 
-Person 1 builds backend/app/call_intelligence/, Person 2 builds
-backend/app/verification/. Replace mocks with real modules at the
-Saturday checkpoints without changing endpoint shapes. See CONTRACTS.md.
+Person 1 builds backend/app/call_intelligence/. The Verification Engine
+(Person 2) is wired in: payments start HELD, challenges decide, release
+only from VERIFIED. Person 1 registers each RiskAssessment via
+POST /sessions/{session_id}/risk-assessments. See CONTRACTS.md.
 """
 import asyncio
 import json
@@ -12,6 +13,10 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+
+from app.verification import VerificationEngine
+
+engine = VerificationEngine()
 
 app = FastAPI(title="Aegis API")
 app.add_middleware(
@@ -65,6 +70,11 @@ async def stream(session_id: str):
             ("verification", {"session_id": session_id, "instruction_id": "ins-1",
                               "status": "HELD", "challenge_step": 0, "updated_at": now_iso()}),
         ]
+        # Register the mock payment with the real engine: it starts HELD.
+        try:
+            engine.state("ins-1")
+        except KeyError:
+            engine.register(samples[1][1])
         for kind, payload in samples:
             yield f"event: {kind}\ndata: {json.dumps(payload)}\n\n"
             await asyncio.sleep(1)
@@ -75,19 +85,37 @@ async def stream(session_id: str):
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
+@app.post("/sessions/{session_id}/risk-assessments")
+async def register_risk(session_id: str, request: Request):
+    """Call Intelligence posts each RiskAssessment here; payment starts HELD."""
+    risk = await request.json()
+    risk["session_id"] = session_id
+    try:
+        return engine.register(risk)
+    except (KeyError, ValueError) as exc:
+        return {"error": str(exc), "status": "HELD"}
+
+
 @app.post("/instructions/{instruction_id}/verify")
 async def verify_instruction(instruction_id: str):
-    return {"instruction_id": instruction_id, "status": "CHALLENGING", "challenge_step": 1,
-            "challenge": {"type": "knowledge", "prompt": "Mock challenge — Verification Engine replaces this."}}
+    try:
+        return engine.start_verification(instruction_id)
+    except KeyError:
+        return {"instruction_id": instruction_id, "status": "HELD",
+                "note": "unknown instruction; register its RiskAssessment first"}
 
 
 @app.post("/challenges/{challenge_id}/answer")
 async def answer_challenge(challenge_id: str, request: Request):
     body = await request.json() if await request.body() else {}
-    return {"challenge_id": challenge_id, "accepted": False,
-            "note": "Mock — Verification Engine decides. Payment stays HELD."}
+    result = engine.answer(challenge_id, body.get("answer", ""))
+    if result.get("status") == "VERIFIED":
+        # The one release path, taken automatically once identity is proven.
+        result = {**result, **engine.release(result["instruction_id"])}
+    return result
 
 
 @app.get("/sessions/{session_id}/evidence")
 def evidence(session_id: str):
-    return {"session_id": session_id, "entries": [], "note": "Hash-chained log arrives with Verification Engine."}
+    return {"session_id": session_id, "entries": engine.evidence_entries(),
+            "chain_valid": engine.evidence.verify()}
