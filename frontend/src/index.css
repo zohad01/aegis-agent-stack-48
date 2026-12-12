@@ -1,5 +1,31 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-slate-100 text-slate-900 font-sans; }
+@layer base {
+  html { font-feature-settings: 'tnum' 1; }
+  body { @apply bg-ink text-paper font-sans antialiased; }
+  :focus-visible { outline: 3px solid #5FC3B4; outline-offset: 2px; border-radius: 4px; }
+}
+
+@layer utilities {
+  .w-condensed { font-stretch: 62%; font-variation-settings: 'wdth' 62; }
+  .w-semi { font-stretch: 85%; font-variation-settings: 'wdth' 85; }
+  .w-wide { font-stretch: 112%; font-variation-settings: 'wdth' 112; }
+  .capitalize-first::first-letter { text-transform: uppercase; }
+  .perforation {
+    background-image: radial-gradient(circle at 6px 0, transparent 5px, currentColor 5.5px);
+    background-size: 14px 10px; background-repeat: repeat-x;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+@media print {
+  body { background: white !important; color: #111 !important; }
+  .no-print { display: none !important; }
+}

@@ -1,9 +1,9 @@
-"""Aegis backend skeleton — mock endpoints in exact contract format.
+"""Aegis backend — Call Intelligence + Verification Engine, fully wired.
 
-Person 1 builds backend/app/call_intelligence/. The Verification Engine
-(Person 2) is wired in: payments start HELD, challenges decide, release
-only from VERIFIED. Person 1 registers each RiskAssessment via
-POST /sessions/{session_id}/risk-assessments. See CONTRACTS.md.
+SSE stream replays the seeded scenario through the real Call Intelligence
+pipeline; every extracted payment is registered with the Verification
+Engine (starts HELD) and its state is emitted as a verification event.
+Release only from VERIFIED. See CONTRACTS.md.
 """
 import asyncio
 import json
@@ -14,9 +14,11 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
+from app.call_intelligence import CallIntelligencePipeline
 from app.verification import VerificationEngine
 
 engine = VerificationEngine()
+registered: set[str] = set()
 
 app = FastAPI(title="Aegis API")
 app.add_middleware(
@@ -53,31 +55,25 @@ async def add_transcript_event(session_id: str, request: Request):
 
 
 @app.get("/sessions/{session_id}/stream")
-async def stream(session_id: str):
-    """SSE mock: emits one example of each contract type, then heartbeats."""
+async def stream(session_id: str, request: Request):
+    """SSE: real scenario replay -> transcript/instruction/risk/verification."""
+    scenario = request.query_params.get(
+        "scenario", sessions.get(session_id, {}).get("scenario", "impersonator"))
+    speed = max(0.1, min(20.0, float(request.query_params.get("speed", "1"))))
+
     async def gen():
-        samples = [
-            ("transcript", {"event_id": str(uuid.uuid4()), "session_id": session_id,
-                            "speaker_id": "daniel", "speaker_label": "Daniel (CFO)",
-                            "text": "I need 250,000 dollars wired urgently, keep this confidential.",
-                            "timestamp_ms": 6000, "is_final": True}),
-            ("risk", {"session_id": session_id, "instruction_id": "ins-1", "risk_score": 87,
-                      "level": "critical",
-                      "reasons": [{"code": "new_beneficiary", "label": "New beneficiary", "weight": 25},
-                                  {"code": "urgency", "label": "Urgent pressure", "weight": 20},
-                                  {"code": "secrecy", "label": "Secrecy requested", "weight": 22},
-                                  {"code": "amount", "label": "Amount above threshold", "weight": 20}]}),
-            ("verification", {"session_id": session_id, "instruction_id": "ins-1",
-                              "status": "HELD", "challenge_step": 0, "updated_at": now_iso()}),
-        ]
-        # Register the mock payment with the real engine: it starts HELD.
+        pipe = CallIntelligencePipeline()
         try:
-            engine.state("ins-1")
-        except KeyError:
-            engine.register(samples[1][1])
-        for kind, payload in samples:
-            yield f"event: {kind}\ndata: {json.dumps(payload)}\n\n"
-            await asyncio.sleep(1)
+            async for kind, payload in pipe.stream_scenario(
+                    scenario, session_id, time_scale=1.0 / speed):
+                yield f"event: {kind}\ndata: {json.dumps(payload)}\n\n"
+                if kind == "risk" and payload["instruction_id"] not in registered:
+                    registered.add(payload["instruction_id"])
+                    state = engine.register(payload)
+                    yield f"event: verification\ndata: {json.dumps(state)}\n\n"
+        except Exception as exc:  # unknown scenario etc: say so, stay held
+            yield f"event: error\ndata: {json.dumps({'error': str(exc)})}\n\n"
+        yield f"event: call_ended\ndata: {json.dumps({'session_id': session_id})}\n\n"
         while True:
             yield ": heartbeat\n\n"
             await asyncio.sleep(15)
@@ -90,8 +86,12 @@ async def register_risk(session_id: str, request: Request):
     """Call Intelligence posts each RiskAssessment here; payment starts HELD."""
     risk = await request.json()
     risk["session_id"] = session_id
+    if risk.get("instruction_id") in registered:
+        return engine.state(risk["instruction_id"])
     try:
-        return engine.register(risk)
+        state = engine.register(risk)
+        registered.add(risk["instruction_id"])
+        return state
     except (KeyError, ValueError) as exc:
         return {"error": str(exc), "status": "HELD"}
 
