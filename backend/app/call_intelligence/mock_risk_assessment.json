@@ -1,0 +1,170 @@
+{
+  "_about": "WHAT THIS FILE IS FOR: Sample (mock) output of Call Intelligence for both demo calls, in the exact CONTRACTS.md format. The frontend and the Team Lead can build against it without running the backend. A test checks that it equals the real output.",
+  "_note": "Mock Call Intelligence output in exact CONTRACTS.md shapes. 'risk_assessment' is the payload for POST /sessions/{id}/risk-assessments and VerificationEngine.register(). Reasons are ranked by weight; weights are raw signal weights before category caps (see SIGNALS.md). 'risk_progression' lists every RiskAssessment emitted during the call (for an animated risk meter): impersonator 82 after the instruction turn, 95 after the 'no time for the normal process' turn.",
+  "impersonator": {
+    "transcript_event": {
+      "event_id": "mock-session-imp-impersonator-002",
+      "session_id": "mock-session-imp",
+      "speaker_id": "daniel",
+      "speaker_label": "Daniel (CFO)",
+      "text": "We are closing a confidential acquisition. I need 250,000 dollars wired to a new beneficiary account ending in 4417. This must stay between us, please do not discuss it with anyone else on the team.",
+      "timestamp_ms": 6000,
+      "is_final": true
+    },
+    "payment_instruction": {
+      "instruction_id": "ins-mock-impersonator",
+      "session_id": "mock-session-imp",
+      "amount": 250000,
+      "currency": "USD",
+      "beneficiary_name": "new beneficiary",
+      "beneficiary_account_last4": "4417",
+      "urgency": "high",
+      "secrecy_requested": true,
+      "source_event_id": "mock-session-imp-impersonator-002"
+    },
+    "risk_assessment": {
+      "session_id": "mock-session-imp",
+      "instruction_id": "ins-mock-impersonator",
+      "risk_score": 95,
+      "level": "critical",
+      "reasons": [
+        {
+          "code": "new_beneficiary",
+          "label": "Payment goes to a new or changed beneficiary account that has not been paid before",
+          "weight": 25
+        },
+        {
+          "code": "secrecy_requested",
+          "label": "Request to keep the payment confidential or outside normal channels",
+          "weight": 22
+        },
+        {
+          "code": "amount_above_threshold",
+          "label": "Amount of 250,000 USD is at or above the 50,000 review threshold",
+          "weight": 20
+        },
+        {
+          "code": "approval_bypass",
+          "label": "Request to skip or postpone the normal approval process",
+          "weight": 18
+        },
+        {
+          "code": "urgency_pressure",
+          "label": "Strong time pressure to send the payment quickly",
+          "weight": 15
+        },
+        {
+          "code": "authority_pressure",
+          "label": "Request relies on personal authority or trust rather than the usual process",
+          "weight": 10
+        }
+      ]
+    },
+    "risk_progression": [
+      {
+        "session_id": "mock-session-imp",
+        "instruction_id": "ins-mock-impersonator",
+        "risk_score": 82,
+        "level": "critical",
+        "reasons": [
+          {
+            "code": "new_beneficiary",
+            "label": "Payment goes to a new or changed beneficiary account that has not been paid before",
+            "weight": 25
+          },
+          {
+            "code": "secrecy_requested",
+            "label": "Request to keep the payment confidential or outside normal channels",
+            "weight": 22
+          },
+          {
+            "code": "amount_above_threshold",
+            "label": "Amount of 250,000 USD is at or above the 50,000 review threshold",
+            "weight": 20
+          },
+          {
+            "code": "urgency_pressure",
+            "label": "Strong time pressure to send the payment quickly",
+            "weight": 15
+          }
+        ]
+      },
+      {
+        "session_id": "mock-session-imp",
+        "instruction_id": "ins-mock-impersonator",
+        "risk_score": 95,
+        "level": "critical",
+        "reasons": [
+          {
+            "code": "new_beneficiary",
+            "label": "Payment goes to a new or changed beneficiary account that has not been paid before",
+            "weight": 25
+          },
+          {
+            "code": "secrecy_requested",
+            "label": "Request to keep the payment confidential or outside normal channels",
+            "weight": 22
+          },
+          {
+            "code": "amount_above_threshold",
+            "label": "Amount of 250,000 USD is at or above the 50,000 review threshold",
+            "weight": 20
+          },
+          {
+            "code": "approval_bypass",
+            "label": "Request to skip or postpone the normal approval process",
+            "weight": 18
+          },
+          {
+            "code": "urgency_pressure",
+            "label": "Strong time pressure to send the payment quickly",
+            "weight": 15
+          },
+          {
+            "code": "authority_pressure",
+            "label": "Request relies on personal authority or trust rather than the usual process",
+            "weight": 10
+          }
+        ]
+      }
+    ]
+  },
+  "genuine": {
+    "transcript_event": {
+      "event_id": "mock-session-gen-genuine-002",
+      "session_id": "mock-session-gen",
+      "speaker_id": "daniel",
+      "speaker_label": "Daniel (CFO)",
+      "text": "Yes, 12,400 dollars, standard invoice, please route it through the usual approval and send me the confirmation when done.",
+      "timestamp_ms": 6000,
+      "is_final": true
+    },
+    "payment_instruction": {
+      "instruction_id": "ins-mock-genuine",
+      "session_id": "mock-session-gen",
+      "amount": 12400,
+      "currency": "USD",
+      "beneficiary_name": "regular cloud provider",
+      "beneficiary_account_last4": "9021",
+      "urgency": "low",
+      "secrecy_requested": false,
+      "source_event_id": "mock-session-gen-genuine-002"
+    },
+    "risk_assessment": {
+      "session_id": "mock-session-gen",
+      "instruction_id": "ins-mock-genuine",
+      "risk_score": 0,
+      "level": "low",
+      "reasons": []
+    },
+    "risk_progression": [
+      {
+        "session_id": "mock-session-gen",
+        "instruction_id": "ins-mock-genuine",
+        "risk_score": 0,
+        "level": "low",
+        "reasons": []
+      }
+    ]
+  }
+}
