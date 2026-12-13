@@ -27,6 +27,15 @@ export function Lobby({ config }) {
         </a>
       </div>
 
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <a href={callHref('vendor')} className="rounded-2xl bg-ink-2 p-6 ring-1 ring-ink-line hover:ring-frozen"><h2 className="text-2xl font-bold">Vendor bank-detail change</h2><p className="mt-2 text-paper-dim">{SCENARIOS.vendor.short}</p><span className="mt-4 inline-block font-semibold text-[#FF8C99]">Join this call</span></a>
+        <a href={callHref('injection')} className="rounded-2xl bg-ink-2 p-6 ring-1 ring-ink-line hover:ring-frozen"><h2 className="text-2xl font-bold">Attack on Aegis itself</h2><p className="mt-2 text-paper-dim">{SCENARIOS.injection.short}</p><span className="mt-4 inline-block font-semibold text-[#FF8C99]">Join this call</span></a>
+      </div>
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        {[['#control','Live Analysis','Type any payment request. Aegis extracts, scores and holds it.'],['#control','Benchmark 11/12','Twelve fraud cases, measured. The benchmark found gaps; we fixed them.'],['#control','MCP Tools','Other agents verify payments through Aegis before money moves.']].map(([href,t,d]) => (
+          <a key={t} href={href} className="rounded-2xl bg-ink-2 p-5 ring-1 ring-ink-line hover:ring-guard"><h3 className="text-xl font-bold">{t}</h3><p className="mt-2 text-paper-dim">{d}</p></a>
+        ))}
+      </div>
       <p className="mt-8 text-paper-dim">
         {config.mode === 'mock' ? 'Running on demo data in your browser. ' : `Connected to ${config.baseUrl}. `}
         Press P during a call for presenter controls.

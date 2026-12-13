@@ -46,3 +46,8 @@ Open http://localhost:5173
 | Person 4 — Demo & Submission | scenarios, benchmark, video, submission |
 
 **Read [CONTRACTS.md](CONTRACTS.md) before writing any code.** Formats and endpoints there are law.
+
+## Sponsor integrations
+- **Wellknown**: `wellknown.json` lists the Aegis MCP server (5 tools) for the Wellknown index; `backend/mcp_server.py` is the server other agents call.
+- **BoxLite / Sandcovery**: `backend/Dockerfile` deploys the FastAPI backend as a container with HTTPS preview; frontend deploys on Vercel.
+- **Native.Builder**: not used; the frontend is hand-built React.

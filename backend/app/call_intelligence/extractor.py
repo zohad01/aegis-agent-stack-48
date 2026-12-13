@@ -151,7 +151,9 @@ def _rx(*patterns: str) -> list[re.Pattern]:
 MARKER_PATTERNS: dict[str, list[re.Pattern]] = {
     "payment_intent": _rx(
         r"\b(?:pay(?:ment|ments|ing)?|paid|wir(?:e|ed|ing)|transfer(?:red|ring)?|remit(?:tance)?|invoice|disburse(?:ment)?)\b",
-        r"\bsend (?:it|the (?:money|funds|payment|transfer))\b", r"\broute it\b"),
+        r"\bsend (?:it|the (?:money|funds|payment|transfer))\b", r"\broute it\b",
+        r"\bbuy\b[^.]{0,40}\bgift cards?\b", r"\bsend (?:\$|usd|money|funds)\b",
+        r"\b(?:gift cards?|crypto(?:currency)?|bitcoin|wallet)\b"),
     "urgency_high": _rx(
         r"\burgent(?:ly)?\b", r"\basap\b", r"\bimmediately\b", r"\bright (?:now|away)\b",
         r"\bsend it now\b", r"\bdo it now\b", r"\bwithin the hour\b", r"\bno time\b",
@@ -200,7 +202,8 @@ MARKER_PATTERNS: dict[str, list[re.Pattern]] = {
         r"\b(?:i )?(?:don'?t|do not) have time for (?:this|questions|checks|verification|a callback)\b",
         r"\bstop asking\b", r"\b(?:no need|not necessary) to (?:check|verify|call (?:me|anyone) back)\b",
         r"\b(?:can we|let'?s) skip the (?:questions|checks|callback)\b",
-        r"\bdon'?t call (?:me|my) (?:back|office|number)\b"),
+        r"\bdon'?t call (?:me|my) (?:back|office|number)\b",
+        r"\b(?:do not|don't|dont|never) call to (?:confirm|verify|check)\b"),
     # Informational only (shown in the evidence report / UI); urgency scoring covers it.
     "deadline": _rx(
         r"\b(?:closes|closing|expires|due|ends) in (?:one|an|a|two|three|\d+) (?:hours?|minutes?|mins?)\b",

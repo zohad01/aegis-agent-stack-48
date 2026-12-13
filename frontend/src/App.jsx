@@ -6,6 +6,7 @@ import { ErrorPanel } from './components/StatusBanners.jsx'
 import { CallRoom } from './screens/CallRoom.jsx'
 import { EvidenceReport } from './screens/EvidenceReport.jsx'
 import { Lobby } from './screens/Lobby.jsx'
+import { ControlCenter } from './screens/ControlCenter.jsx'
 import { useAegisSession } from './state/useAegisSession.js'
 import { callHref, evidenceHref, homeHref, parseRoute } from './lib/routes.js'
 
@@ -27,7 +28,7 @@ function TopBar({ mode, scenario, sub }) {
         <Shield className="h-7 w-7 text-guard" /> Aegis
       </a>
       <span className="hidden text-paper-dim md:inline">Aegis verifies. It does not accuse.</span>
-      <span className="flex-1" />
+      <a href="#control" className="rounded-lg px-3 py-1.5 text-sm font-semibold text-paper-dim hover:text-paper">Control Center</a><span className="flex-1" />
       {scenario && (
         <nav className="flex gap-1 text-sm font-semibold" aria-label="Call views">
           <a href={callHref(scenario)} className={`rounded-lg px-3 py-1.5 ${sub ? 'text-paper-dim hover:text-paper' : 'bg-ink-3'}`} aria-current={sub ? undefined : 'page'}>Call</a>
@@ -57,6 +58,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <TopBar mode={config.mode} scenario={known ? scenario : null} sub={sub} />
       {view === 'lobby' && <Lobby config={config} />}
+      {view === 'control' && <ControlCenter config={config} />}
       {view === 'call' && known && <Session key={scenario} scenario={scenario} sub={sub} config={config} />}
       {view === 'call' && !known && <ErrorPanel title="That call doesn't exist" message={`There's no scenario called "${scenario ?? ''}". Pick one of the demo calls instead.`} onBack={() => { window.location.hash = homeHref }} />}
       {view === 'notfound' && <ErrorPanel title="Page not found" message="This link doesn't point to a call or a report." onBack={() => { window.location.hash = homeHref }} />}
