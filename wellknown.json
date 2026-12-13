@@ -1,14 +1,9 @@
 {
-  "name": "aegis-verification",
-  "description": "Verify payment instructions before money moves. Extract, risk-score, hold, challenge, and evidence-log any payment request. For finance agents and approvers facing deepfake impersonation.",
-  "version": "1.0.0",
-  "tools": [
-    {"name": "analyze_payment", "description": "Extract and risk-score a payment instruction from text; it starts HELD."},
-    {"name": "start_verification", "description": "Start the challenge ladder for a held instruction."},
-    {"name": "answer_challenge", "description": "Answer the current verification challenge."},
-    {"name": "get_evidence", "description": "Hash-chained evidence log and chain validity."},
-    {"name": "run_benchmark", "description": "Run the 12-case fraud benchmark and return accuracy."}
-  ],
+  "name": "Aegis Verification",
+  "kind": "mcp_server",
+  "summary": "Verify payment instructions before money moves. Extract, risk-score, hold, challenge, and evidence-log any payment request. For finance agents and approvers facing deepfake impersonation.",
+  "protocols": ["mcp"],
+  "tags": ["payments", "fraud-prevention", "deepfake", "verification", "finance", "agent-stack-48"],
   "repository": "https://github.com/zohad01/aegis-agent-stack-48",
-  "tracks": ["Specialized AI Agents", "Tools & Toolkits for AI Agents", "Human+Tech Week"]
+  "homepage": "https://aegis-agent-stack-48.vercel.app"
 }
